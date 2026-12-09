@@ -11,8 +11,20 @@
 [![Three.js](https://img.shields.io/badge/3D-Three.js%20r128-0D0D0D.svg?style=flat-square)](#architecture)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0D0D0D.svg?style=flat-square)](https://xinsenwang.github.io/axon-discrete/)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [Live Demo](https://xinsenwang.github.io/axon-discrete/)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Live Demo](https://xinsenwang.github.io/axon-discrete/) · [Watch Promo Video](https://xinsenwang.github.io/axon-discrete/docs/showcase.html)
 
+</div>
+
+---
+
+## Promo Video & Poster (`B08 · Bauhaus Edition`)
+
+> **Watch the full promo video online:** [Open Interactive Video Showcase](https://xinsenwang.github.io/axon-discrete/docs/showcase.html) · [Direct MP4 (`axon_discrete_bauhaus_promo.mp4`)](https://github.com/XinsenWang/axon-discrete/releases/download/v1.0.0/axon_discrete_bauhaus_promo.mp4)
+
+<div align="center">
+  <a href="https://xinsenwang.github.io/axon-discrete/docs/showcase.html">
+    <img src="./docs/images/promo-poster-b08.jpg" alt="AXON // DISCRETE Bauhaus Promotional Poster B08 — Click to watch promo video" width="760" />
+  </a>
 </div>
 
 ---

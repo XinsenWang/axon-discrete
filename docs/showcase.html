@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AXON // DISCRETE · 轴测·离散 — Showcase & Promo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #FFFFFF;
+      color: #0D0D0D;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; border-bottom: 2px solid #0D0D0D; margin-bottom: 28px;
+    }
+    .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { font-weight: 500; font-size: 14px; color: #555555; margin-left: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-block; padding: 8px 14px; font-size: 12px; font-weight: 600;
+      text-decoration: none; border: 1px solid #0D0D0D; color: #0D0D0D; background: #FFFFFF;
+    }
+    .btn:hover { background: #F4F4F4; }
+    .btn-ink { background: #0D0D0D; color: #FFFFFF; }
+    .btn-ink:hover { background: #333333; }
+    .section-title {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+      margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid #DCDCDC;
+    }
+    .video-frame {
+      border: 1.5px solid #0D0D0D; background: #000000; width: 100%;
+    }
+    .video-frame video { display: block; width: 100%; height: auto; max-height: 76vh; }
+    .poster-frame {
+      border: 1.5px solid #0D0D0D; background: #FFFFFF; margin-top: 12px;
+    }
+    .poster-frame img { display: block; width: 100%; height: auto; }
+    .meta {
+      margin-top: 10px; font-size: 11px; color: #555555;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">AXON // DISCRETE <span>轴测·离散 · Bauhaus Edition (B08)</span></div>
+      <div class="actions">
+        <a class="btn btn-ink" href="../index.html">Launch 3D Studio →</a>
+        <a class="btn" href="https://github.com/XinsenWang/axon-discrete">GitHub Repo</a>
+      </div>
+    </header>
+
+    <div class="section-title">01 // Promo Video · 宣传介绍视频</div>
+    <div class="video-frame">
+      <video controls playsinline preload="metadata" poster="./images/competition-board-2k.jpg">
+        <source src="./media/axon_discrete_bauhaus_promo.mp4" type="video/mp4" />
+        Your browser does not support HTML5 video.
+        <a href="./media/axon_discrete_bauhaus_promo.mp4">Download MP4</a>
+      </video>
+    </div>
+    <div class="meta">FILE: axon_discrete_bauhaus_promo.mp4 · FORMAT: MP4 · CASE: BAUHAUS PRIMARY EDITION (B08)</div>
+
+    <div class="section-title">02 // Promotional Poster · 项目宣传页 (B08)</div>
+    <div class="poster-frame">
+      <img src="./images/promo-poster-b08.jpg" alt="AXON // DISCRETE Bauhaus Promotional Poster B08" />
+    </div>
+  </div>
+</body>
+</html>

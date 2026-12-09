@@ -9,8 +9,20 @@
 [![Three.js](https://img.shields.io/badge/3D-Three.js%20r128-0D0D0D.svg?style=flat-square)](#项目结构)
 [![Live Demo](https://img.shields.io/badge/在线体验-GitHub%20Pages-0D0D0D.svg?style=flat-square)](https://xinsenwang.github.io/axon-discrete/)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [在线体验](https://xinsenwang.github.io/axon-discrete/)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [在线体验](https://xinsenwang.github.io/axon-discrete/) · [观看介绍视频](https://xinsenwang.github.io/axon-discrete/docs/showcase.html)
 
+</div>
+
+---
+
+## 宣传介绍视频与海报（`B08 · 包豪斯三原色版`）
+
+> **在线观看完整宣传视频：**[打开视频与宣传展示页](https://xinsenwang.github.io/axon-discrete/docs/showcase.html) · [直接下载 MP4（`axon_discrete_bauhaus_promo.mp4`）](https://github.com/XinsenWang/axon-discrete/releases/download/v1.0.0/axon_discrete_bauhaus_promo.mp4)
+
+<div align="center">
+  <a href="https://xinsenwang.github.io/axon-discrete/docs/showcase.html">
+    <img src="./docs/images/promo-poster-b08.jpg" alt="AXON // DISCRETE 包豪斯三原色宣传页 B08（点击观看宣传视频）" width="760" />
+  </a>
 </div>
 
 ---
