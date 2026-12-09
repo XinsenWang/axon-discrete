@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>轴测·离散 — 模块工坊与建筑竞赛空间组合系统</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #FFFFFF; color: #0D0D0D; }
+  </style>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body class="flex flex-col h-screen w-screen bg-white text-[#0D0D0D] overflow-hidden">
+
+
+  <!-- ===================================================================== -->
+  <!-- 顶部主导航栏（设计模式：模块工坊 & 空间组合）                           -->
+  <!-- ===================================================================== -->
+  <header id="design-header" class="hidden shrink-0 border-b border-[#DCDCDC] bg-white px-3 py-1.5 flex items-center justify-between gap-2 z-40 safe-top">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btn-toggle-left" class="swiss-btn lg:hidden px-2 py-1" title="左侧工具栏">☰</button>
+      <span class="font-bold tracking-tight text-[14px] shrink-0">轴测·离散</span>
+      <div class="flex border border-[#0D0D0D] overflow-hidden shrink-0">
+        <button id="ws-tab-board" class="px-2.5 py-1 text-[11px] font-medium bg-white text-[#0D0D0D] hover:bg-[#F4F4F4]">★ 出图展板</button>
+        <button id="ws-tab-forge" class="px-2.5 py-1 text-[11px] font-medium bg-white text-[#0D0D0D] hover:bg-[#F4F4F4] border-l border-[#0D0D0D]">① 模块工坊</button>
+        <button id="ws-tab-compose" class="px-2.5 py-1 text-[11px] font-semibold bg-[#0D0D0D] text-white border-l border-[#0D0D0D]">② 空间组合与生成</button>
+      </div>
+    </div>
+
+    <div class="hidden md:flex items-center gap-1 text-[11px]">
+      <button class="swiss-btn active px-2 py-1" data-view="axon">正交轴测</button>
+      <button class="swiss-btn px-2 py-1" data-view="persp">透视</button>
+      <button class="swiss-btn px-2 py-1" data-view="top">顶视</button>
+      <button class="swiss-btn px-2 py-1" data-view="front">前视</button>
+      <button class="swiss-btn px-2 py-1" data-view="right">右视</button>
+      <span class="mx-0.5 text-[#DCDCDC]">|</span>
+      <button id="btn-reset-cam" class="swiss-btn px-2 py-1">居中适配</button>
+    </div>
+
+    <div class="flex items-center gap-1.5 text-[11px] shrink-0">
+      <div id="header-forge-actions" class="hidden flex items-center gap-1.5">
+        <span class="hidden xl:inline text-[#555555] mr-1">构件 <strong id="stat-parts" class="font-mono-tech text-[#0D0D0D]">0</strong> · 接口 <strong id="stat-ports" class="font-mono-tech text-[#0D0D0D]">0</strong></span>
+        <button id="btn-new-module" class="swiss-btn px-2.5 py-1 font-semibold border-[#0D0D0D]">＋ 新建模块</button>
+        <button id="btn-quick-save" class="swiss-btn-ink swiss-btn px-2.5 py-1">保存为模块</button>
+      </div>
+      <div id="header-compose-actions" class="flex items-center gap-1.5">
+        <span class="hidden xl:inline text-[#555555] mr-1">形体 <strong id="stat-vols" class="font-mono-tech text-[#0D0D0D]">0</strong> · 实例 <strong id="stat-gen" class="font-mono-tech text-[#0D0D0D]">0</strong></span>
+        <button id="btn-gen-all" class="swiss-btn-ink swiss-btn px-2.5 py-1 font-semibold">⚡ 生成全部形体</button>
+        <button id="btn-goto-board" class="swiss-btn px-2.5 py-1 font-semibold border-[#0D0D0D]">进入出图展板 →</button>
+        <div class="lang-pill" title="切换中英文界面 / Switch Language"><button data-lang-btn="zh" class="active">中</button><button data-lang-btn="en">EN</button></div>
+        <button id="btn-export-png" class="swiss-btn px-2 py-1" data-i18n="export_2k_short">导出 2K</button>
+      </div>
+      <button id="btn-toggle-right" class="swiss-btn lg:hidden px-2 py-1" title="右侧属性面板">◫</button>
+    </div>
+  </header>
+
+  <!-- 坐标轴操纵器与交互模式栏（仅在设计模式显示） -->
+  <div id="design-subbar" class="hidden h-8 shrink-0 border-b border-[#DCDCDC] bg-[#FAFAFA] px-3 flex items-center justify-between gap-2 text-[11px] z-30">
+    <div class="flex items-center gap-1.5 overflow-x-auto">
+      <span class="text-[10px] text-[#8C8C8C]">坐标轴：</span>
+      <button id="gizmo-translate" class="swiss-btn active py-0.5 px-2 text-[10px]">移动轴 [G]</button>
+      <button id="gizmo-rotate" class="swiss-btn py-0.5 px-2 text-[10px]">旋转环 [R]</button>
+      <button id="gizmo-scale" class="swiss-btn py-0.5 px-2 text-[10px]">缩放轴 [S]</button>
+
+      <span class="text-[#DCDCDC] mx-0.5">|</span>
+
+      <div id="bar-forge-modes" class="hidden flex items-center gap-1">
+        <button id="mode-select" class="swiss-btn active py-0.5 px-2 text-[10px]">选择 [V]</button>
+        <button id="mode-port" class="swiss-btn py-0.5 px-2 text-[10px]">贴点加接口 [P]</button>
+        <button id="mode-snaptest" class="swiss-btn py-0.5 px-2 text-[10px]">接口咬合测试</button>
+        <span class="text-[#DCDCDC] mx-0.5">|</span>
+        <button id="btn-undo" class="swiss-btn py-0.5 px-2 text-[10px]">撤销</button>
+        <button id="btn-redo" class="swiss-btn py-0.5 px-2 text-[10px]">重做</button>
+      </div>
+
+      <div id="bar-compose-modes" class="flex items-center gap-1">
+        <button id="cmode-select" class="swiss-btn active py-0.5 px-2 text-[10px]">选择形体 [V]</button>
+        <button id="cmode-city" class="swiss-btn py-0.5 px-2 text-[10px]" title="点击并拖动周边街区建筑体块，修改立面与尺寸">▦ 编辑街区 [B]</button>
+        <button id="cmode-draw-box" class="swiss-btn py-0.5 px-2 text-[10px]">✎ 拉框矩形体</button>
+        <button id="cmode-draw-cyl" class="swiss-btn py-0.5 px-2 text-[10px]">✎ 拉框圆柱体</button>
+        <button id="cmode-draw-corridor" class="swiss-btn py-0.5 px-2 text-[10px]">✎ 绘制连廊形体</button>
+      </div>
+    </div>
+
+    <div class="hidden sm:flex items-center gap-2 text-[10px] text-[#555555] shrink-0">
+      <span>数值无上限 · 拖红/绿/蓝轴编辑 · 右键旋转 · Shift+右键平移</span>
+      <button id="btn-design-new-project" class="swiss-btn py-0.5 px-2 text-[10px]">＋ 新建空白项目</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 瑞士网格竞赛出图展板界面（默认展示页，参考参考图排版）                 -->
+  <!-- ===================================================================== -->
+  <div id="board-shell" class="flex-1 flex flex-col min-h-0 bg-white overflow-hidden">
+
+    <!-- 展板顶栏：瑞士建筑图框标题条 -->
+    <div class="shrink-0 border-b border-[#0D0D0D] bg-white flex items-stretch justify-between safe-top">
+      <!-- 左侧项目标题 -->
+      <div class="px-4 py-2 flex flex-col justify-center min-w-0">
+        <div class="flex items-baseline gap-2.5">
+          <span id="board-brand-main" class="font-bold tracking-tight text-[21px] leading-none text-[#0D0D0D]">AXON // DISCRETE</span>
+          <span id="board-brand-sub" class="text-[12px] font-semibold text-[#555555] tracking-wide">轴测·离散</span>
+          <input id="board-project-title" type="text" value="世纪广场 · 离散空中聚落" class="text-[11px] font-semibold border-b border-transparent hover:border-[#DCDCDC] focus:border-[#0D0D0D] outline-none bg-transparent px-1 w-44 truncate text-[#333333]" title="点击修改项目名称">
+        </div>
+        <div class="flex items-center gap-2 mt-1 text-[9.5px] text-[#666666] tracking-wide">
+          <span data-i18n="board_subtitle">参数化离散建筑生成系统 · 竞赛级建筑展板</span>
+          <span class="text-[#DCDCDC]">/</span>
+          <span data-i18n="site_prefix">基地：</span>
+          <input id="board-site-name" type="text" value="世纪广场核心区" class="text-[9.5px] text-[#0D0D0D] font-semibold border-b border-transparent hover:border-[#DCDCDC] focus:border-[#0D0D0D] outline-none bg-transparent w-28">
+        </div>
+      </div>
+
+      <!-- 中右：实时指标与瑞士括号式视图切换 -->
+      <div class="flex-1 px-3 py-1.5 flex flex-col justify-between items-end min-w-0">
+        <div class="flex items-center gap-3 text-[9.5px] font-mono-tech text-[#444444] flex-wrap justify-end">
+          <span><span data-i18n="st_status">状态</span>: <strong class="text-[#0D0D0D]" data-i18n="st_simulating">实时推演</strong></span>
+          <span><span data-i18n="st_modules">构件</span>: <strong id="board-stat-instances" class="text-[#0D0D0D]">0</strong></span>
+          <span><span data-i18n="st_conn">连通率</span>: <strong id="board-stat-conn" class="text-[#0D0D0D]">100%</strong></span>
+          <span><span data-i18n="st_flow">流线</span>: <strong id="board-stat-circ" class="text-[#0D0D0D]">全部贯通</strong></span>
+          <div class="lang-pill ml-1" title="切换中英文界面 / Switch Language">
+            <button data-lang-btn="zh" class="active">中</button>
+            <button data-lang-btn="en">EN</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 flex-wrap justify-end mt-1 font-mono-tech">
+          <button class="swiss-link-btn active" data-board-sub="main" data-i18n="sub_main">[ 综合竞赛展板 ]</button>
+          <button class="swiss-link-btn" data-board-sub="catalog" data-i18n="sub_catalog">[ 构件目录图版 ]</button>
+          <span class="text-[#DCDCDC] mx-0.5">|</span>
+          <button class="swiss-link-btn active" data-bview="axon" data-i18n="v_axon">[ 30°/60° 轴测 ]</button>
+          <button class="swiss-link-btn" data-bview="top" data-i18n="v_top">[ 顶视 ]</button>
+          <button class="swiss-link-btn" data-bview="front" data-i18n="v_front">[ 立面 ]</button>
+          <button class="swiss-link-btn" data-bview="persp" data-i18n="v_persp">[ 透视 ]</button>
+          <button id="btn-board-wireframe" class="swiss-link-btn" data-i18n="v_wire">[ 纯线稿 ]</button>
+        </div>
+      </div>
+
+      <!-- 最右图框编号与核心入口操作 -->
+      <div class="shrink-0 border-l border-[#0D0D0D] px-3 py-1.5 flex items-center gap-3 bg-white">
+        <div class="flex flex-col items-end">
+          <input id="board-drawing-code" type="text" value="C15" class="font-bold font-mono-tech text-[24px] leading-none w-14 text-right bg-transparent outline-none border-b border-transparent focus:border-[#0D0D0D]" title="点击编辑图纸编号">
+          <span class="text-[8.5px] font-mono-tech text-[#666666] mt-0.5 tracking-wider" data-i18n="scale_badge">SCALE 1:200 · 2K</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-1">
+            <button id="btn-enter-design" class="swiss-btn-ink swiss-btn py-1 px-2.5 text-[10.5px] font-semibold" data-i18n="btn_enter_design">进入设计界面 →</button>
+            <button id="btn-board-new-project" class="swiss-btn py-1 px-2 text-[10px] border-[#0D0D0D]" data-i18n="btn_new_proj">＋ 新建项目</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="btn-export-2k-board" class="swiss-btn py-0.5 px-2 text-[10px] font-semibold border-[#0D0D0D] flex-1 bg-white" data-i18n="btn_export_2k">⬇ 导出 2K 高清展板</button>
+            <button id="btn-export-2k-main" class="swiss-btn py-0.5 px-1.5 text-[10px]" data-i18n="btn_export_main">纯主图</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 展板主体：A. 综合竞赛展板模式 -->
+    <div id="board-sub-main" class="flex-1 flex flex-col min-h-0 overflow-hidden">
+      <!-- 中部三栏：左人眼透视 | 中主轴测视口 | 右垂直爆炸标尺+图例+配色 -->
+      <div class="flex-1 flex min-h-0 border-b border-[#0D0D0D] overflow-hidden">
+
+        <!-- 左栏：3个实时渲染人眼透视视口 -->
+        <div class="w-[236px] shrink-0 border-r border-[#0D0D0D] bg-white p-2.5 flex flex-col gap-2 overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <span class="text-[10.5px] font-bold tracking-wider" data-i18n="persp_title">人眼透视视口</span>
+            <button id="btn-refresh-persps" class="text-[9.5px] underline text-[#555555] hover:text-[#0D0D0D]" data-i18n="btn_cycle_cams">换视角</button>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-2 min-h-0">
+            <div class="flex-1 flex flex-col min-h-[100px]">
+              <div class="flex items-center justify-between text-[9px] font-semibold mb-0.5">
+                <span data-i18n="cam_01">01 // 庭院广场视角</span>
+                <span class="font-mono-tech text-[#666666]">CAM_01 · 24mm</span>
+              </div>
+              <div class="persp-card flex-1" data-focus-cam="0" title="点击切换到此人眼视角观察">
+                <canvas id="persp-canvas-0" class="w-full h-full block"></canvas>
+                <span class="absolute bottom-1 right-1 bg-white/90 border border-[#0D0D0D] px-1 text-[8px] font-mono-tech">CAM_01 · 24mm</span>
+              </div>
+            </div>
+
+            <div class="flex-1 flex flex-col min-h-[100px]">
+              <div class="flex items-center justify-between text-[9px] font-semibold mb-0.5">
+                <span data-i18n="cam_02">02 // 高架连廊视角</span>
+                <span class="font-mono-tech text-[#666666]">CAM_02 · 35mm</span>
+              </div>
+              <div class="persp-card flex-1" data-focus-cam="1" title="点击切换到此人眼视角观察">
+                <canvas id="persp-canvas-1" class="w-full h-full block"></canvas>
+                <span class="absolute bottom-1 right-1 bg-white/90 border border-[#0D0D0D] px-1 text-[8px] font-mono-tech">CAM_02 · 35mm</span>
+              </div>
+            </div>
+
+            <div class="flex-1 flex flex-col min-h-[100px]">
+              <div class="flex items-center justify-between text-[9px] font-semibold mb-0.5">
+                <span data-i18n="cam_03">03 // 展亭中庭视角</span>
+                <span class="font-mono-tech text-[#666666]">CAM_03 · 50mm</span>
+              </div>
+              <div class="persp-card flex-1" data-focus-cam="2" title="点击切换到此人眼视角观察">
+                <canvas id="persp-canvas-2" class="w-full h-full block"></canvas>
+                <span class="absolute bottom-1 right-1 bg-white/90 border border-[#0D0D0D] px-1 text-[8px] font-mono-tech">CAM_03 · 50mm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央主轴测视口挂载槽 -->
+        <div id="board-viewport-slot" class="flex-1 relative min-w-0 bg-white overflow-hidden">
+          <!-- 展板视口浮层快捷条 -->
+          <div class="absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 flex-wrap">
+            <select id="board-preset-select" class="swiss-input border-[#0D0D0D] bg-white/95 font-semibold text-[10px] py-1 pr-2">
+              <option value="century_square">★ 预设展示：世纪广场·空中聚落 (C15)</option>
+              <option value="big_twins">竞赛预设：斜倾双塔连桥</option>
+              <option value="waf_terrace">竞赛预设：阶梯梯田聚落</option>
+              <option value="sanaa_stack">竞赛预设：错位悬挑叠盒</option>
+              <option value="courtyard_urban">竞赛预设：立体中庭合院</option>
+              <option value="mvrdv_village">竞赛预设：垂直山丘村落</option>
+              <option value="oma_skybar">竞赛预设：双核架空巨构</option>
+            </select>
+            <button id="btn-board-callouts" class="swiss-btn active py-0.5 px-2 text-[9.5px] bg-white/90" data-i18n="btn_callouts">标注引线</button>
+            <button id="btn-board-scenery" class="swiss-btn active py-0.5 px-2 text-[9.5px] bg-white/90" data-i18n="btn_scenery">树人配景</button>
+            <button id="btn-board-enter-forge" class="swiss-btn py-0.5 px-2 text-[9.5px] bg-white/90" data-i18n="btn_forge">模块工坊</button>
+          </div>
+        </div>
+
+        <!-- 右栏：垂直爆炸标尺 + 五大系统图例 + 构件随机配色 -->
+        <div class="w-[216px] shrink-0 border-l border-[#0D0D0D] bg-white p-2.5 flex flex-col justify-between gap-2 overflow-y-auto">
+          <!-- 垂直爆炸标尺 -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10.5px] font-bold tracking-wider" data-i18n="explode_title">分层爆炸</span>
+              <span id="board-explode-readout" class="font-mono-tech text-[10px] font-bold">0.00</span>
+            </div>
+            <div class="explode-track-wrap border border-[#EAEAEA] bg-[#FAFAFA] px-2">
+              <input id="board-explode-slider" type="range" min="0" max="100" value="0" class="explode-vertical-input">
+              <div class="ml-10 flex flex-col justify-between h-[138px] text-[9px] font-mono-tech text-[#333333] w-full">
+                <div class="flex items-center gap-1"><span class="w-2.5 h-[1px] bg-[#0D0D0D]"></span><span data-i18n="exp_10">1.0 [完全爆炸]</span></div>
+                <div class="flex items-center gap-1 text-[#777777]"><span class="w-1.5 h-[1px] bg-[#8C8C8C]"></span><span>0.75</span></div>
+                <div class="flex items-center gap-1"><span class="w-2.5 h-[1px] bg-[#0D0D0D]"></span><span data-i18n="exp_05">0.50 [半拆解]</span></div>
+                <div class="flex items-center gap-1 text-[#777777]"><span class="w-1.5 h-[1px] bg-[#8C8C8C]"></span><span>0.25</span></div>
+                <div class="flex items-center gap-1"><span class="w-2.5 h-[1px] bg-[#0D0D0D]"></span><span data-i18n="exp_00">0.0 [合拢状态]</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 五大系统图例与显隐开关 -->
+          <div class="space-y-1">
+            <div class="text-[9.5px] font-bold text-[#333333] tracking-wide" data-i18n="legend_title">五大空间系统 (点击显隐)</div>
+            <div class="layer-pill" data-layer-toggle="L1"><span data-i18n="leg_L1">L1 · 高空垂直系统</span><span class="font-mono-tech text-[9px]" id="cnt-L1">0</span></div>
+            <div class="layer-pill" data-layer-toggle="L2"><span data-i18n="leg_L2">L2 · 线性交通连廊</span><span class="font-mono-tech text-[9px]" id="cnt-L2">0</span></div>
+            <div class="layer-pill" data-layer-toggle="L3"><span data-i18n="leg_L3">L3 · 核心体量展亭</span><span class="font-mono-tech text-[9px]" id="cnt-L3">0</span></div>
+            <div class="layer-pill" data-layer-toggle="L4"><span data-i18n="leg_L4">L4 · 微节点与配景</span><span class="font-mono-tech text-[9px]" id="cnt-L4">0</span></div>
+            <div class="layer-pill" data-layer-toggle="L5"><span data-i18n="leg_L5">L5 · 共享基地街区</span><span class="font-mono-tech text-[9px]" id="cnt-L5">0</span></div>
+          </div>
+
+          <!-- 配色与构件随机上色 -->
+          <div class="border-t border-[#DCDCDC] pt-2 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[9.5px] font-bold tracking-wide" data-i18n="color_title">构件配色随机上色</span>
+              <button id="btn-board-reroll-color" class="swiss-btn py-0.5 px-1.5 text-[9px]" data-i18n="btn_reroll">🎲 随机换色</button>
+            </div>
+            <select id="board-palette-select" class="swiss-input w-full text-[10px]"></select>
+            <div id="board-palette-swatches" class="flex items-center gap-1"></div>
+            <select id="board-color-mode" class="swiss-input w-full text-[10px]">
+              <option value="off" selected>经典纯黑白图纸</option>
+              <option value="part">按构件随机上色</option>
+              <option value="module">按模块随机上色</option>
+              <option value="layer">按五大系统分层配色</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部三栏：参数实时微调 | 节点语法与拓扑关系图 | 总平面图 -->
+      <div class="h-[124px] shrink-0 bg-white grid grid-cols-12 overflow-hidden">
+        <!-- 左：参数实时微调 -->
+        <div class="col-span-3 border-r border-[#0D0D0D] px-3 py-1.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between shrink-0">
+            <span class="text-[10px] font-bold tracking-wider" data-i18n="param_title">实时参数微调</span>
+            <span class="text-[8.5px] font-mono-tech text-[#777777]" data-i18n="param_sub">LIVE ENGINE</span>
+          </div>
+          <div class="space-y-1 text-[9.5px]">
+            <div class="flex items-center gap-2">
+              <span class="w-[74px] text-[#333333] shrink-0 truncate" data-i18n="p_density">聚合填充密度</span>
+              <input id="bp-density" type="range" min="20" max="100" value="82">
+              <span id="bp-density-val" class="w-8 text-right font-mono-tech">82%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-[74px] text-[#333333] shrink-0 truncate" data-i18n="p_vertical">纵向生长倾向</span>
+              <input id="bp-vertical" type="range" min="0" max="100" value="80">
+              <span id="bp-vertical-val" class="w-8 text-right font-mono-tech">80%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-[74px] text-[#333333] shrink-0 truncate" data-i18n="p_color">彩色点缀占比</span>
+              <input id="bp-color-ratio" type="range" min="0" max="100" value="35">
+              <span id="bp-color-ratio-val" class="w-8 text-right font-mono-tech">35%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-[74px] text-[#333333] shrink-0 truncate" data-i18n="p_city">街区立面细节</span>
+              <input id="bp-city-detail" type="range" min="0" max="100" value="90">
+              <span id="bp-city-detail-val" class="w-8 text-right font-mono-tech">90%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中：节点语法与拓扑关系图 -->
+        <div class="col-span-5 border-r border-[#0D0D0D] px-3 py-1.5 flex flex-col">
+          <div class="flex items-center justify-between mb-1 shrink-0">
+            <span class="text-[10px] font-bold tracking-wider" data-i18n="grammar_title">节点语法与拓扑聚合图</span>
+            <div class="flex items-center gap-2 text-[9px] font-mono-tech">
+              <span id="board-grammar-badge" class="px-1.5 py-0.5 bg-[#0D0D0D] text-white">拓扑校验 100% 通过</span>
+              <button id="btn-board-auto-stitch" class="underline text-[#333333] hover:text-[#0D0D0D]" data-i18n="btn_stitch">一键缝合贯通</button>
+            </div>
+          </div>
+          <div id="board-grammar-svg" class="flex-1 flex items-center justify-center overflow-hidden"></div>
+        </div>
+
+        <!-- 右：总平面图 -->
+        <div class="col-span-4 px-3 py-1.5 flex flex-col relative">
+          <div class="flex items-center justify-between mb-1 shrink-0">
+            <span class="text-[10px] font-bold tracking-wider" data-i18n="plan_title">总平面图 // 全域俯视</span>
+            <span class="text-[8.5px] font-mono-tech text-[#777777]">PLAN VIEW · 1:500</span>
+          </div>
+          <div class="flex-1 border border-[#0D0D0D] relative bg-white overflow-hidden">
+            <canvas id="plan-canvas" class="w-full h-full block"></canvas>
+            <div class="absolute bottom-1 left-2 bg-white/92 px-1 py-0.5 flex flex-col items-start pointer-events-none">
+              <div class="flex items-center h-1 border border-[#0D0D0D] w-16">
+                <div class="w-1/4 h-full bg-[#0D0D0D]"></div>
+                <div class="w-1/4 h-full bg-white"></div>
+                <div class="w-1/2 h-full bg-[#0D0D0D]"></div>
+              </div>
+              <div class="flex justify-between w-16 text-[7px] font-mono-tech mt-0.5">
+                <span>0</span><span>5</span><span>10</span><span>20m</span>
+              </div>
+            </div>
+            <div class="absolute bottom-1 right-2 bg-white/92 border border-[#0D0D0D] rounded-full w-5 h-5 flex flex-col items-center justify-center text-[8px] font-bold font-mono-tech pointer-events-none">
+              <span>N</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 展板主体：B. 构件目录与语法图版（参考图2排版） -->
+    <div id="board-sub-catalog" class="hidden flex-1 flex min-h-0 overflow-hidden bg-white">
+      <div class="flex-1 p-4 overflow-y-auto border-r border-[#0D0D0D]">
+        <div class="flex items-center justify-between mb-3 pb-1.5 border-b border-[#0D0D0D]">
+          <div>
+            <span class="text-[13px] font-bold">离散构件目录与连接接口规范</span>
+            <span class="text-[10px] text-[#666666] ml-2">点击任意模块可直接进入「① 模块工坊」编辑</span>
+          </div>
+          <button id="btn-catalog-new-mod" class="swiss-btn-ink swiss-btn py-1 px-2.5 text-[10px]">＋ 新建自定义模块</button>
+        </div>
+        <div id="catalog-grid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+      </div>
+      <div class="w-72 shrink-0 p-4 flex flex-col justify-between bg-[#FAFAFA] overflow-y-auto">
+        <div>
+          <div class="text-[12px] font-bold pb-1.5 border-b border-[#0D0D0D] mb-2">规则引擎与聚合状态</div>
+          <div id="catalog-grammar-summary" class="space-y-2 text-[10px]"></div>
+        </div>
+        <div class="pt-3 border-t border-[#DCDCDC] space-y-1.5">
+          <button id="btn-catalog-to-compose" class="swiss-btn-ink swiss-btn w-full py-1.5 text-[11px]">进入空间组合设计 →</button>
+          <button id="btn-catalog-back-main" class="swiss-btn w-full py-1.5 text-[10px]">返回综合竞赛展板</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 设计工作区（① 模块工坊 & ② 空间组合与生成）                             -->
+  <!-- ===================================================================== -->
+  <div id="design-shell" class="hidden flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- ==================== 左侧面板 ==================== -->
+    <aside id="panel-left" class="panel-left shrink-0 border-r border-[#DCDCDC] bg-white flex flex-col overflow-y-auto" style="width:276px;">
+
+      <!-- 左侧：模块工坊 -->
+      <div id="left-forge" class="hidden flex-1 flex flex-col">
+        <div class="p-3 border-b border-[#DCDCDC]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-semibold">01 · 基础几何模板 (13类)</span>
+            <span class="text-[10px] text-[#8C8C8C]">点击添加</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="box">▣ 立方体/框体</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="cylinder">⬭ 圆柱/棱柱</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="arc">◜ 弧墙/弧连廊</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="louver">▥ 百叶格栅</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="truss">☒ 空间桁架</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="ramp">◢ 坡道/楼梯</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="canopy">⌃ 折板坡屋顶</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="lwall">┗ L形转角墙</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="portal">∏ 门式钢架</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="arch">∩ 拱门/拱廊</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="cone">△ 锥顶/棱锥</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px]" data-add="torus">◯ 环形天桥</button>
+            <button class="swiss-btn justify-start px-2 py-1.5 text-[10px] col-span-2" data-add="spiral">🌀 螺旋楼梯 / 旋转塔核</button>
+          </div>
+        </div>
+
+        <div class="p-3 border-b border-[#DCDCDC]">
+          <div class="text-[11px] font-semibold mb-2">02 · 变换、对齐与阵列</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button id="op-duplicate" class="swiss-btn py-1 text-[10px]">复制</button>
+            <button id="op-rot90" class="swiss-btn py-1 text-[10px]">转90°</button>
+            <button id="op-delete" class="swiss-btn py-1 text-[10px]">删除</button>
+            <button id="op-ground" class="swiss-btn py-1 text-[10px]">贴齐地面</button>
+            <button id="op-center-xz" class="swiss-btn py-1 text-[10px]">水平居中</button>
+            <button id="op-stack-top" class="swiss-btn py-1 text-[10px]">向上叠层</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1 mt-1">
+            <button id="op-mirror-x" class="swiss-btn py-1 text-[10px]">左右镜像</button>
+            <button id="op-mirror-z" class="swiss-btn py-1 text-[10px]">前后镜像</button>
+          </div>
+
+          <div class="mt-2.5 pt-2 border-t border-[#ECECEC]">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-semibold text-[#555555]">参数化阵列</span>
+              <div class="flex border border-[#DCDCDC] text-[10px]">
+                <button id="arr-tab-linear" class="px-1.5 py-0.5 bg-[#0D0D0D] text-white">线性</button>
+                <button id="arr-tab-radial" class="px-1.5 py-0.5 bg-white text-[#333333]">环形</button>
+              </div>
+            </div>
+            <div id="arr-panel-linear">
+              <div class="grid grid-cols-3 gap-1 mb-1.5">
+                <select id="arr-axis" class="swiss-input w-full"><option value="x">X轴</option><option value="y">Y轴</option><option value="z">Z轴</option></select>
+                <input id="arr-count" type="number" min="2" value="3" class="swiss-input w-full font-mono-tech" title="数量">
+                <input id="arr-step" type="number" step="0.5" value="1.5" class="swiss-input w-full font-mono-tech" title="间距(米)">
+              </div>
+              <button id="op-array" class="swiss-btn w-full py-1 text-[10px]">执行线性阵列</button>
+            </div>
+            <div id="arr-panel-radial" class="hidden">
+              <div class="grid grid-cols-3 gap-1 mb-1.5">
+                <input id="rad-count" type="number" min="2" value="4" class="swiss-input w-full font-mono-tech" title="数量">
+                <input id="rad-angle" type="number" step="15" value="360" class="swiss-input w-full font-mono-tech" title="总角度">
+                <label class="flex items-center justify-center gap-1 text-[10px]"><input id="rad-rot" type="checkbox" checked class="accent-[#0D0D0D]">旋转</label>
+              </div>
+              <button id="op-radial-array" class="swiss-btn w-full py-1 text-[10px]">执行环形阵列</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 flex-1 flex flex-col min-h-[110px]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold">03 · 构件与接口清单</span>
+            <button id="btn-clear-scene" class="text-[10px] text-[#8C8C8C] hover:text-[#0D0D0D] underline">清空</button>
+          </div>
+          <div id="outliner-list" class="flex-1 overflow-y-auto space-y-1 pr-0.5"></div>
+        </div>
+
+        <div class="p-3 border-t border-[#DCDCDC] bg-[#FAFAFA]">
+          <div class="text-[10px] text-[#8C8C8C] mb-1.5">内置参考模块 (6套)</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button class="swiss-btn py-1 text-[10px]" data-template="pavilion">格栅展亭</button>
+            <button class="swiss-btn py-1 text-[10px]" data-template="tower">桁架塔</button>
+            <button class="swiss-btn py-1 text-[10px]" data-template="arclink">弧连廊</button>
+            <button class="swiss-btn py-1 text-[10px]" data-template="bridge">直连廊</button>
+            <button class="swiss-btn py-1 text-[10px]" data-template="deck">门架台</button>
+            <button class="swiss-btn py-1 text-[10px]" data-template="bench">微配景</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 左侧：空间组合与建筑竞赛体块系统 -->
+      <div id="left-compose" class="flex-1 flex flex-col">
+
+        <!-- 01 建筑竞赛总图体块预设 -->
+        <div class="p-3 border-b border-[#DCDCDC] bg-[#FAFAFA]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold">01 · 展示项目与竞赛体块预设</span>
+            <span class="text-[9px] text-[#8C8C8C]">一键载入</span>
+          </div>
+          <button class="swiss-btn-ink swiss-btn py-1.5 text-[10px] w-full mb-1.5 font-semibold" data-comp-preset="century_square">★ 世纪广场 · 离散空中聚落 (C15 展示)</button>
+          <div class="grid grid-cols-2 gap-1">
+            <button class="swiss-btn py-1 text-[10px] justify-start px-2" data-comp-preset="big_twins">▲ 斜倾双塔连桥</button>
+            <button class="swiss-btn py-1 text-[10px] justify-start px-2" data-comp-preset="waf_terrace">▤ 阶梯梯田聚落</button>
+            <button class="swiss-btn py-1 text-[10px] justify-start px-2" data-comp-preset="sanaa_stack">❐ 错位悬挑叠盒</button>
+            <button class="swiss-btn py-1 text-[10px] justify-start px-2" data-comp-preset="courtyard_urban">回 立体中庭合院</button>
+            <button class="swiss-btn py-1 text-[10px] justify-start px-2" data-comp-preset="mvrdv_village">⛰ 垂直山丘村落</button>
+            <button class="swiss-btn py-1 text-[10px] justify-start px-2" data-comp-preset="oma_skybar">╦ 双核架空巨构</button>
+          </div>
+        </div>
+
+        <!-- 02 单独添加 / 绘制竞赛体块 -->
+        <div class="p-3 border-b border-[#DCDCDC]">
+          <div class="text-[11px] font-semibold mb-1.5">02 · 添加 / 绘制单个建筑形体</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="box">＋ 矩形体</button>
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="tower">＋ 高塔体</button>
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="cylinder">＋ 圆柱体</button>
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="stepped">＋ 退台体</button>
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="courtyard">＋ 合院体</button>
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="cantilever">＋ 错动体</button>
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="corridor">＋ 连廊体</button>
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="twisted">＋ 扭转塔</button>
+            <button class="swiss-btn py-1 text-[10px]" data-add-vol="skybar">＋ 悬空梁</button>
+          </div>
+        </div>
+
+        <!-- 03 多形体快捷链接 -->
+        <div class="p-3 border-b border-[#DCDCDC]">
+          <div class="text-[11px] font-semibold mb-1.5">03 · 多形体快捷链接</div>
+          <div class="grid grid-cols-2 gap-1 mb-1.5">
+            <select id="link-vol-a" class="swiss-input w-full text-[10px]" title="起点形体"></select>
+            <select id="link-vol-b" class="swiss-input w-full text-[10px]" title="终点形体"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-1 mb-1.5">
+            <select id="link-style" class="swiss-input w-full text-[10px]">
+              <option value="corridor">直线高架连廊</option>
+              <option value="zigzag">折线空中天桥</option>
+              <option value="sprawl">蔓延扩散式链接</option>
+            </select>
+            <select id="link-level" class="swiss-input w-full text-[10px]">
+              <option value="ground">地面层链接</option>
+              <option value="mid" selected>中空层链接</option>
+              <option value="top">顶层天桥</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <button id="btn-link-pair" class="swiss-btn-ink swiss-btn py-1 text-[10px]">生成形体链接</button>
+            <button id="btn-link-all-sprawl" class="swiss-btn py-1 text-[10px]">全域蔓延串联</button>
+          </div>
+        </div>
+
+        <!-- 04 配色与构件随机上色 -->
+        <div class="p-3 border-b border-[#DCDCDC] bg-[#FAFAFA] space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold">04 · 建筑配色与构件随机上色</span>
+            <button id="btn-design-reroll-color" class="swiss-btn py-0.5 px-1.5 text-[10px]">🎲 换色</button>
+          </div>
+          <select id="design-palette-select" class="swiss-input w-full text-[10px]"></select>
+          <div id="design-palette-swatches" class="flex items-center gap-1"></div>
+          <div class="grid grid-cols-2 gap-1">
+            <select id="design-color-mode" class="swiss-input w-full text-[10px]">
+              <option value="off" selected>纯黑白图纸</option>
+              <option value="part">按构件随机</option>
+              <option value="module">按模块随机</option>
+              <option value="layer">按系统分层</option>
+            </select>
+            <div class="flex items-center gap-1 text-[10px]">
+              <span class="text-[#666666] shrink-0">占比</span>
+              <input id="design-color-ratio" type="number" min="0" value="35" class="swiss-input w-full font-mono-tech text-[10px]" title="彩色点缀百分比">
+              <span>%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 05 周边街区体块自由设计 -->
+        <div class="p-3 border-b border-[#DCDCDC] space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold">05 · 街区体块自由设计与细节</span>
+            <button id="btn-add-city-block" class="swiss-btn py-0.5 px-1.5 text-[10px]">＋ 加街区楼</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <select id="city-preset-select" class="swiss-input w-full text-[10px]">
+              <option value="century">世纪广场围合街区</option>
+              <option value="grid">高密棋盘街区</option>
+              <option value="waterfront">滨水开放广场</option>
+              <option value="courtyard">历史低密肌理</option>
+              <option value="empty">清空周边街区</option>
+            </select>
+            <button id="btn-apply-city-preset" class="swiss-btn py-1 text-[10px]">切换街区</button>
+          </div>
+          <div class="flex items-center justify-between text-[10px]">
+            <label class="flex items-center gap-1 cursor-pointer"><input id="chk-show-city" type="checkbox" checked class="accent-[#0D0D0D]">显示街区</label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="chk-show-scenery" type="checkbox" checked class="accent-[#0D0D0D]">乔木与尺度人</label>
+          </div>
+        </div>
+
+        <!-- 06 连通性与交通联通拓扑诊断 -->
+        <div class="p-3 border-b border-[#DCDCDC] bg-[#FAFAFA] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold">06 · 模块连通与交通联通校验</span>
+            <button id="btn-run-topo" class="text-[10px] underline text-[#555555] hover:text-[#0D0D0D]">刷新检测</button>
+          </div>
+          <div id="topo-all-box" class="border border-[#DCDCDC] bg-white p-2 space-y-1">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-semibold">全部模块相连校验</span>
+              <span id="topo-all-status" class="font-mono-tech font-bold">—</span>
+            </div>
+            <div id="topo-all-detail" class="text-[10px] text-[#555555]">待生成后检测</div>
+            <div class="grid grid-cols-2 gap-1 pt-1">
+              <button id="btn-hl-isolated" class="swiss-btn py-0.5 text-[10px]">高亮孤立模块</button>
+              <button id="btn-stitch-all" class="swiss-btn-ink swiss-btn py-0.5 text-[10px]">一键缝合相连</button>
+            </div>
+          </div>
+          <div id="topo-circ-box" class="border border-[#DCDCDC] bg-white p-2 space-y-1">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-semibold">交通模块联通校验</span>
+              <span id="topo-circ-status" class="font-mono-tech font-bold">—</span>
+            </div>
+            <div id="topo-circ-detail" class="text-[10px] text-[#555555]">待生成后检测</div>
+            <div class="grid grid-cols-2 gap-1 pt-1">
+              <button id="btn-hl-deadcirc" class="swiss-btn py-0.5 text-[10px]">高亮未通交通</button>
+              <button id="btn-stitch-circ" class="swiss-btn-ink swiss-btn py-0.5 text-[10px]">一键架桥贯通</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 07 场地建筑形体列表 -->
+        <div class="p-3 flex-1 flex flex-col min-h-[120px] border-b border-[#DCDCDC]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold">07 · 场地形体列表</span>
+            <button id="btn-clear-vols" class="text-[10px] text-[#8C8C8C] hover:text-[#0D0D0D] underline">清空</button>
+          </div>
+          <div id="volume-list" class="flex-1 overflow-y-auto space-y-1 pr-0.5"></div>
+        </div>
+
+        <!-- 08 分层爆炸控制 -->
+        <div class="p-3 bg-[#FAFAFA] space-y-2">
+          <div>
+            <div class="flex items-center justify-between text-[10px] mb-1">
+              <span class="font-semibold">五大系统垂直分层爆炸</span>
+              <span id="explode-val" class="font-mono-tech font-bold">0%</span>
+            </div>
+            <input id="slider-explode" type="range" min="0" max="100" value="0">
+          </div>
+          <div class="flex items-center justify-between text-[10px]">
+            <label class="flex items-center gap-1 cursor-pointer"><input id="chk-show-volumes" type="checkbox" checked class="accent-[#0D0D0D]">形体包络框</label>
+            <button id="btn-left-goto-board" class="underline font-semibold text-[#0D0D0D]">打开展板预览 →</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== 中央三维视口挂载槽（设计模式） ==================== -->
+    <main id="design-viewport-slot" class="flex-1 relative bg-white min-w-0 overflow-hidden">
+      <!-- 共享三维视口主体（在展板与设计模式间无缝复用同一 WebGL 画布） -->
+      <div id="shared-viewport-root" class="w-full h-full relative">
+        <div id="viewport-container" class="w-full h-full relative cursor-crosshair"></div>
+        <div id="startup-status-overlay" role="status" aria-live="polite">
+          <div class="startup-card">
+            <div class="font-bold text-[13px] text-[#0D0D0D] mb-1">轴测·离散 // AXON DISCRETE</div>
+            <div id="startup-status-text" class="text-[11px] text-[#555555] leading-relaxed">正在初始化 3D 轴测工作区与参数化模块库…若长时间未就绪，请退出后重新打开。</div>
+          </div>
+        </div>
+
+        <div id="label-overlay">
+          <svg id="leader-svg" class="w-full h-full absolute inset-0"></svg>
+          <div id="badge-layer" class="w-full h-full absolute inset-0"></div>
+        </div>
+
+        <div id="gizmo-delta-badge" class="hidden absolute top-12 left-1/2 -translate-x-1/2 bg-[#0D0D0D] text-white px-2.5 py-1 text-[11px] font-mono-tech z-30 pointer-events-none"></div>
+
+        <div id="port-mode-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-[#0D0D0D] text-white px-3 py-1.5 text-[11px] flex items-center gap-2.5 z-20">
+          <span>● 贴点加接口中 — 点击几何体表面放置节点</span>
+          <select id="stamp-tag-select" class="bg-white text-[#0D0D0D] px-1.5 py-0.5 text-[11px] outline-none">
+            <option value="LINK_END">连廊端</option>
+            <option value="PAVILION_SIDE">展亭侧</option>
+            <option value="TRUSS_TOP">塔架顶</option>
+            <option value="TRUSS_BASE">塔架底</option>
+            <option value="GROUND_ANCHOR">接地锚点</option>
+            <option value="CANTILEVER">悬挑端</option>
+            <option value="CUSTOM">通用接口</option>
+          </select>
+          <button id="btn-exit-port-mode" class="underline text-[#DCDCDC] hover:text-white">退出</button>
+        </div>
+
+        <div id="draw-vol-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-[#0D0D0D] text-white px-3 py-1.5 text-[11px] flex items-center gap-3 z-20">
+          <span>✎ 在地面网格按住左键拖拽，拉出建筑形体或连廊范围</span>
+          <button id="btn-exit-draw-vol" class="underline text-[#DCDCDC] hover:text-white">取消 [ESC]</button>
+        </div>
+
+        <div id="city-edit-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-[#0D0D0D] text-white px-3 py-1.5 text-[11px] flex items-center gap-3 z-20">
+          <span>▦ 街区自由设计模式 — 点击任意周边街区楼体，用坐标轴移动/缩放并在右侧修改立面细节</span>
+          <button id="btn-exit-city-mode" class="underline text-[#DCDCDC] hover:text-white">退出 [ESC]</button>
+        </div>
+
+        <div id="snaptest-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-white border border-[#0D0D0D] px-3 py-1.5 text-[11px] flex flex-wrap items-center gap-2 z-20">
+          <span class="font-semibold">接口咬合预览</span>
+          <select id="snaptest-module-select" class="swiss-input py-0.5"></select>
+          <select id="snaptest-target-port" class="swiss-input py-0.5"></select>
+          <select id="snaptest-source-port" class="swiss-input py-0.5"></select>
+          <button id="btn-rotate-snap" class="swiss-btn py-0.5 px-2 text-[10px]">转90°</button>
+          <button id="btn-exit-snaptest" class="swiss-btn-ink swiss-btn py-0.5 px-2 text-[10px]">关闭</button>
+        </div>
+
+        <div id="design-hud-top" class="absolute top-3 left-3 pointer-events-none bg-white/95 border border-[#DCDCDC] px-2.5 py-1 text-[10px]">
+          <span class="text-[#8C8C8C]">当前工作区：</span>
+          <strong id="editing-module-badge" class="text-[#0D0D0D]">空间组合与生成</strong>
+        </div>
+
+        <div id="design-hud-bottom-left" class="absolute bottom-3 left-3 pointer-events-none bg-white/90 border border-[#DCDCDC] px-2.5 py-1 text-[10px] text-[#333333]">
+          <div class="flex items-center gap-2">
+            <span>作图平面：水平面 (XZ)</span>
+            <span class="text-[#8C8C8C]">|</span>
+            <span id="view-label" class="font-semibold text-[#0D0D0D]">正交轴测</span>
+          </div>
+          <div id="cursor-coords" class="font-mono-tech text-[#8C8C8C] mt-0.5">X: 0.00  Y: 0.00  Z: 0.00</div>
+        </div>
+
+        <div id="design-hud-bottom-right" class="absolute bottom-3 right-3 flex items-center gap-1 bg-white/95 border border-[#DCDCDC] p-1 text-[10px]">
+          <span class="px-1 text-[#8C8C8C]">吸附：</span>
+          <button class="swiss-btn px-1.5 py-0.5 text-[10px]" data-snap="0">关闭</button>
+          <button class="swiss-btn active px-1.5 py-0.5 text-[10px]" data-snap="0.5">0.5米</button>
+          <button class="swiss-btn px-1.5 py-0.5 text-[10px]" data-snap="1.5">1.5米</button>
+          <button class="swiss-btn px-1.5 py-0.5 text-[10px]" data-snap="3.0">3米</button>
+          <span class="text-[#DCDCDC] mx-0.5">|</span>
+          <button id="btn-toggle-labels" class="swiss-btn active px-1.5 py-0.5 text-[10px]">标签</button>
+          <button id="btn-toggle-grid" class="swiss-btn active px-1.5 py-0.5 text-[10px]">网格</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== 右侧面板 ==================== -->
+    <aside id="panel-right" class="panel-right w-80 shrink-0 border-l border-[#DCDCDC] bg-white flex flex-col overflow-hidden">
+
+      <!-- 右侧：模块工坊 -->
+      <div id="right-forge" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="grid grid-cols-3 border-b border-[#DCDCDC] shrink-0 text-[11px]">
+          <button class="py-2 text-center border-r border-[#DCDCDC] bg-[#0D0D0D] text-white font-semibold" data-rtab="inspector">属性编辑</button>
+          <button class="py-2 text-center border-r border-[#DCDCDC] bg-white text-[#333333]" data-rtab="module">模块设置</button>
+          <button class="py-2 text-center bg-white text-[#333333]" data-rtab="library">模块库 (<span id="lib-count">0</span>)</button>
+        </div>
+
+        <div id="rtab-inspector" class="flex-1 overflow-y-auto p-3 space-y-3">
+          <div id="inspector-empty" class="py-8 text-center text-[#8C8C8C] border border-dashed border-[#DCDCDC] p-4 space-y-2">
+            <div class="text-[11px] font-semibold text-[#333333]">未选中构件或接口</div>
+            <div class="text-[11px] leading-relaxed">点击几何体后，可直接拖动红/绿/蓝坐标轴移动、旋转或缩放。</div>
+            <div class="pt-2"><button id="btn-empty-new-mod" class="swiss-btn px-3 py-1 text-[11px]">＋ 新建空白模块</button></div>
+          </div>
+          <div id="inspector-primitive" class="hidden space-y-3"></div>
+          <div id="inspector-port" class="hidden space-y-3"></div>
+        </div>
+
+        <div id="rtab-module" class="hidden flex-1 overflow-y-auto p-3 space-y-3">
+          <div class="space-y-2">
+            <div class="text-[11px] font-semibold">模块基础信息</div>
+            <div><label class="block text-[10px] text-[#8C8C8C] mb-0.5">模块编号</label><input id="mod-code" type="text" value="L3-PAVILION_01" class="swiss-input w-full font-mono-tech font-semibold"></div>
+            <div><label class="block text-[10px] text-[#8C8C8C] mb-0.5">模块名称</label><input id="mod-name" type="text" value="密肋格栅展亭" class="swiss-input w-full"></div>
+            <div>
+              <label class="block text-[10px] text-[#8C8C8C] mb-0.5">所属空间层级</label>
+              <select id="mod-layer" class="swiss-input w-full">
+                <option value="L1">第一层 · 高空垂直系统（塔架/桁架）</option>
+                <option value="L2">第二层 · 线性交通系统（连廊/坡道）</option>
+                <option value="L3" selected>第三层 · 核心体量与装置（展亭/方盒）</option>
+                <option value="L4">第四层 · 微节点与配景（座椅/微装置）</option>
+              </select>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-[#DCDCDC]">
+            <div class="text-[11px] font-semibold mb-1.5">九宫格弹性拉伸轴向</div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <label class="flex items-center justify-center gap-1 border border-[#DCDCDC] py-1.5 cursor-pointer"><input id="slice-x" type="checkbox" class="accent-[#0D0D0D]" checked> X轴</label>
+              <label class="flex items-center justify-center gap-1 border border-[#DCDCDC] py-1.5 cursor-pointer"><input id="slice-y" type="checkbox" class="accent-[#0D0D0D]"> Y轴</label>
+              <label class="flex items-center justify-center gap-1 border border-[#DCDCDC] py-1.5 cursor-pointer"><input id="slice-z" type="checkbox" class="accent-[#0D0D0D]"> Z轴</label>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-[#DCDCDC]">
+            <div class="flex items-center justify-between mb-1.5"><span class="text-[11px] font-semibold">已标定连接接口</span><span id="mod-port-count" class="font-mono-tech text-[11px] font-semibold">0</span></div>
+            <div id="mod-ports-summary" class="space-y-1 max-h-32 overflow-y-auto"></div>
+          </div>
+          <div class="pt-3 border-t border-[#DCDCDC] space-y-1.5">
+            <button id="btn-save-module" class="swiss-btn-ink swiss-btn w-full py-2">保存当前模块至模块库</button>
+            <button id="btn-save-as-new" class="swiss-btn w-full py-1.5">另存为新模块</button>
+            <button id="btn-export-current-json" class="swiss-btn w-full py-1.5 text-[10px]">导出当前模块 (.json)</button>
+          </div>
+        </div>
+
+        <div id="rtab-library" class="hidden flex-1 overflow-y-auto p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <button id="btn-lib-new-module" class="swiss-btn-ink swiss-btn py-1 px-2 text-[10px]">＋ 新建空白模块</button>
+            <div class="flex items-center gap-1">
+              <button id="btn-import-json" type="button" class="swiss-btn py-1 px-1.5 text-[10px]">导入</button>
+              <button id="btn-export-all-json" class="swiss-btn py-1 px-1.5 text-[10px]">导出全部</button>
+            </div>
+          </div>
+          <div id="library-list" class="space-y-2.5 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- 右侧：空间组合 — 形体编辑、街区建筑编辑、离散与单模块参数 -->
+      <div id="right-compose" class="flex-1 flex flex-col min-h-0">
+        <div class="px-3 py-2 border-b border-[#DCDCDC] bg-[#FAFAFA] flex items-center justify-between shrink-0">
+          <span id="right-compose-title" class="text-[11px] font-bold">形体编辑与离散参数设置</span>
+          <button id="btn-goto-forge-from-compose" class="text-[10px] underline text-[#555555] hover:text-[#0D0D0D]">去模块工坊造件 →</button>
+        </div>
+        <div id="compose-inspector" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 新建空白模块弹窗 -->
+  <div id="new-module-modal" class="hidden fixed inset-0 bg-black/25 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-[#0D0D0D] w-full max-w-sm p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between pb-2 border-b border-[#DCDCDC]">
+        <span class="font-bold text-[13px]">新建空白建筑模块</span>
+        <button id="btn-close-new-modal" class="text-[#8C8C8C] hover:text-[#0D0D0D] text-[14px] px-1">×</button>
+      </div>
+      <div class="space-y-2.5">
+        <div><label class="block text-[10px] text-[#8C8C8C] mb-0.5">模块名称</label><input id="new-mod-name" type="text" class="swiss-input w-full"></div>
+        <div><label class="block text-[10px] text-[#8C8C8C] mb-0.5">模块编号</label><input id="new-mod-code" type="text" class="swiss-input w-full font-mono-tech"></div>
+        <div>
+          <label class="block text-[10px] text-[#8C8C8C] mb-0.5">所属空间层级</label>
+          <select id="new-mod-layer" class="swiss-input w-full">
+            <option value="L1">第一层 · 高空垂直系统</option>
+            <option value="L2">第二层 · 线性交通系统</option>
+            <option value="L3" selected>第三层 · 核心体量与装置</option>
+            <option value="L4">第四层 · 微节点与配景</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-2 text-[11px] cursor-pointer pt-1">
+          <input id="new-mod-with-base" type="checkbox" class="accent-[#0D0D0D]" checked>
+          <span>自动放入一块 3m×3m 基础底板作为起点</span>
+        </label>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#DCDCDC]">
+        <button id="btn-cancel-new-modal" class="swiss-btn px-3 py-1.5">取消</button>
+        <button id="btn-confirm-new-modal" class="swiss-btn-ink swiss-btn px-3.5 py-1.5">创建并开始建模</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- JSON 数据导出 / 导入弹窗（容器离线合规，无文件下载属性） -->
+  <div id="json-transfer-modal" class="hidden fixed inset-0 bg-black/25 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-[#0D0D0D] w-full max-w-sm p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between pb-2 border-b border-[#DCDCDC]">
+        <span id="json-modal-title" class="font-bold text-[13px]">模块数据 JSON</span>
+        <button id="btn-close-json-modal" type="button" class="text-[#8C8C8C] hover:text-[#0D0D0D] text-[14px] px-1">×</button>
+      </div>
+      <div id="json-modal-hint" class="text-[10px] text-[#555555] leading-relaxed"></div>
+      <textarea id="json-modal-textarea" rows="10" class="swiss-input w-full font-mono-tech text-[10px] selectable-text" style="resize:vertical;"></textarea>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#DCDCDC]">
+        <button id="btn-cancel-json-modal" type="button" class="swiss-btn px-3 py-1.5">关闭</button>
+        <button id="btn-confirm-json-import" type="button" class="hidden swiss-btn-ink swiss-btn px-3.5 py-1.5">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2K 出图预览弹窗（相册保存结果展示 / 非容器环境降级预览） -->
+  <div id="image-preview-modal" class="hidden fixed inset-0 bg-black/25 z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-[#0D0D0D] w-full max-w-sm p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between pb-2 border-b border-[#DCDCDC]">
+        <span id="img-preview-title" class="font-bold text-[13px]">2K 出图预览</span>
+        <button id="btn-close-img-modal" type="button" class="text-[#8C8C8C] hover:text-[#0D0D0D] text-[14px] px-1">×</button>
+      </div>
+      <div id="img-preview-hint" class="text-[10px] text-[#555555] leading-relaxed"></div>
+      <div class="border border-[#DCDCDC] bg-[#FAFAFA] p-1">
+        <img id="img-preview-el" alt="导出预览图" class="w-full" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#DCDCDC]">
+        <button id="btn-retry-save-album" type="button" class="hidden swiss-btn-ink swiss-btn px-3 py-1.5">保存到系统相册</button>
+        <button id="btn-done-img-modal" type="button" class="swiss-btn px-3 py-1.5">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+
+  <script defer src="./assets/three.min.js"></script>
+  <script defer src="./assets/app.js"></script>
+</body>
+</html>
